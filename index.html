@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Public Service Pro | Trusted Ride Sharing</title>
+    
+    <meta name="theme-color" content="#FFC107">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Public%20Service%20Pro%22,%22short_name%22:%22PSPro%22,%22start_url%22:%22index.html%22,%22display%22:%22standalone%22,%22background_color%22:%22#0B0E11%22,%22theme_color%22:%22#FFC107%22,%22icons%22:[{%22src%22:%22https://cdn-icons-png.flaticon.com/512/2344/2344132.png%22,%22sizes%22:%22512x512%22,%22type%22:%22image/png%22}]}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root { --amber: #FFC107; --dark: #0B0E11; }
+        body { background: var(--dark); color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.08); }
+        .input-style { width: 100%; background: rgba(255,255,255,0.06); padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); color: white; outline: none; margin-bottom: 12px; transition: 0.3s; }
+        .input-style:focus { border-color: var(--amber); box-shadow: 0 0 10px rgba(255, 193, 7, 0.2); }
+        .btn-prime { background: linear-gradient(135deg, #FFC107, #FF9800); color: black; font-weight: 800; border-radius: 12px; padding: 14px; width: 100%; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-prime:active { transform: scale(0.97); }
+        .banner-slide { background: linear-gradient(90deg, #1e2227, #2c3138); border-radius: 20px; padding: 20px; border-left: 5px solid var(--amber); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="admin-login-box" class="hidden fixed inset-0 bg-black/95 z-[5000] flex items-center justify-center p-8">
+    <div class="glass p-8 rounded-3xl w-full max-w-sm border-2 border-amber-500/30">
+        <h2 class="text-2xl font-black text-amber-500 mb-2">ADMIN ACCESS</h2>
+        <p class="text-[10px] opacity-50 mb-6">আপনার সিকিউরিটি পাসওয়ার্ডটি দিন</p>
+        <input type="password" id="admin-pass" placeholder="Password" class="input-style text-center text-xl tracking-widest">
+        <button onclick="checkAdmin()" class="btn-prime">UNLOCK PORTAL</button>
+        <button onclick="toggleAdminBox()" class="w-full mt-4 text-xs opacity-40">Cancel</button>
+    </div>
+</div>
+
+<nav class="p-5 flex justify-between items-center glass sticky top-0 z-[1000] border-b border-white/5">
+    <div>
+        <h1 class="text-amber-500 font-black italic text-xl">PS PRO</h1>
+        <p class="text-[8px] tracking-[3px] opacity-60">PUBLIC SERVICE</p>
+    </div>
+    <div class="flex gap-2">
+        <button onclick="switchRole('cust')" id="btn-cust" class="px-4 py-1.5 bg-amber-500 text-black rounded-full font-bold text-[10px]">CUSTOMER</button>
+        <button onclick="switchRole('drive')" id="btn-drive" class="px-4 py-1.5 bg-white/5 rounded-full font-bold text-[10px]">DRIVER</button>
+        <button onclick="toggleAdminBox()" class="p-1.5 bg-red-600/20 text-red-500 rounded-lg"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path></svg></button>
+    </div>
+</nav>
+
+<div class="max-w-md mx-auto p-5 pb-20">
+    
+    <div id="section-cust" class="animate__animated animate__fadeIn">
+        <div class="mb-8 space-y-4">
+            <div class="banner-slide animate__animated animate__fadeInRight">
+                <span class="text-[10px] bg-amber-500 text-black px-2 py-0.5 rounded-full font-bold">PROMO</span>
+                <h3 class="text-lg font-bold mt-1">প্রথম রাইডে ২০% ডিসকাউন্ট!</h3>
+                <p class="text-xs opacity-60">কোড ব্যবহার করুন: <span class="text-amber-500 font-bold">NEWPS26</span></p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="glass p-3 rounded-2xl border-b-2 border-green-500/50">
+                    <p class="text-[20px]">🛡️</p>
+                    <p class="text-[10px] font-bold">১০০% নিরাপদ যাত্রা</p>
+                </div>
+                <div class="glass p-3 rounded-2xl border-b-2 border-blue-500/50">
+                    <p class="text-[20px]">⚡</p>
+                    <p class="text-[10px] font-bold">দ্রুততম সার্ভিস</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass p-7 rounded-[35px] relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10">
+                <svg class="w-20 h-20" fill="currentColor" viewBox="0 0 20 20"><path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"></path><path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v7a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H17a1 1 0 001-1V7h-4z"></path></svg>
+            </div>
+            <h2 class="text-xl font-black mb-5">কোথায় যাবেন?</h2>
+            <input type="text" id="c-name" placeholder="আপনার নাম" class="input-style">
+            <input type="tel" id="c-phone" placeholder="আপনার ফোন নম্বর" class="input-style">
+            <input type="text" id="p-up" placeholder="কোথা থেকে (পিকআপ)" class="input-style">
+            <input type="text" id="d-off" placeholder="কোথায় (গন্তব্য)" class="input-style">
+            
+            <p class="text-[10px] opacity-40 mb-2 ml-1">গাড়ির ধরণ নির্বাচন করুন:</p>
+            <div class="grid grid-cols-3 gap-2 mb-6">
+                <div onclick="setCat('Bike')" id="cat-Bike" class="glass p-3 rounded-xl text-center border-2 border-transparent cursor-pointer active">🏍️<br><span class="text-[10px]">BIKE</span></div>
+                <div onclick="setCat('Toto')" id="cat-Toto" class="glass p-3 rounded-xl text-center border-2 border-transparent cursor-pointer">🛺<br><span class="text-[10px]">TOTO</span></div>
+                <div onclick="setCat('Car')" id="cat-Car" class="glass p-3 rounded-xl text-center border-2 border-transparent cursor-pointer">🚗<br><span class="text-[10px]">CAR</span></div>
+            </div>
+            <button onclick="requestRide()" class="btn-prime">রাইড বুক করুন</button>
+        </div>
+    </div>
+
+    <div id="section-drive" class="hidden animate__animated animate__fadeIn">
+        <div id="dr-login-form" class="glass p-8 rounded-[35px]">
+            <h2 class="text-2xl font-black mb-1">ড্রাইভার পোর্টাল</h2>
+            <p class="text-xs opacity-50 mb-6">আপনার তথ্য দিয়ে লগইন করুন</p>
+            <input type="tel" id="dr-phone" placeholder="ফোন নম্বর" class="input-style">
+            <input type="email" id="dr-email" placeholder="ইমেইল অ্যাড্রেস" class="input-style">
+            <input type="text" id="dr-vnum" placeholder="গাড়ির নম্বর (WB...)" class="input-style">
+            <select id="dr-cat" class="input-style bg-zinc-900">
+                <option value="Bike">🏍️ বাইক চালক</option>
+                <option value="Toto">🛺 টোটো চালক</option>
+                <option value="Car">🚗 কার ড্রাইভার</option>
+            </select>
+            <button onclick="drLogin()" class="btn-prime mt-4">লগইন / জয়েন করুন</button>
+        </div>
+
+        <div id="dr-dash" class="hidden space-y-4">
+            <div class="glass p-6 rounded-3xl border-l-8 border-amber-500 flex justify-between items-center">
+                <div>
+                    <p class="text-[10px] opacity-60 uppercase tracking-widest">Available Balance</p>
+                    <h2 class="text-4xl font-black text-amber-500">৳ <span id="dr-bal">0</span></h2>
+                </div>
+                <div class="text-right">
+                    <p id="dr-v-tag" class="text-xs font-bold bg-white/10 px-2 py-1 rounded">--</p>
+                </div>
+            </div>
+            
+            <div class="p-2"><h3 class="text-sm font-bold">লাইভ রাইড রিকোয়েস্ট:</h3></div>
+            <div id="ride-requests" class="space-y-4 pb-10">
+                <p class="text-center py-20 opacity-20 italic">নতুন রাইড এর অপেক্ষা করা হচ্ছে...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="section-admin" class="hidden animate__animated animate__fadeIn">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-black text-red-500">অ্যাডমিন কন্ট্রোল</h2>
+            <button onclick="switchRole('cust')" class="text-xs bg-white/10 px-3 py-1 rounded">Log Out</button>
+        </div>
+        <div class="glass p-4 rounded-2xl mb-4">
+            <p class="text-xs opacity-60">টোটাল ড্রাইভার লিস্ট:</p>
+        </div>
+        <div id="admin-dr-list" class="space-y-3"></div>
+    </div>
+
+</div>
+
+<div id="pwa-popup" class="hidden fixed bottom-6 left-6 right-6 glass p-5 rounded-2xl border-2 border-amber-500 animate__animated animate__bounceInUp z-[9999]">
+    <div class="flex items-center gap-4 mb-3">
+        <div class="bg-amber-500 text-black p-3 rounded-xl font-black">PS</div>
+        <div>
+            <h4 class="font-bold">অ্যাপটি ইন্সটল করুন</h4>
+            <p class="text-[10px] opacity-70">দ্রুত এক্সেস পেতে হোমস্ক্রিনে রাখুন</p>
+        </div>
+    </div>
+    <button id="pwa-install-btn" class="btn-prime py-2 text-xs">ইন্সটল করুন</button>
+</div>
+
+<script>
+    // --- FIREBASE CONFIG (Connected to Your Server) ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyDJmu9uD5rT5ee1jNLpMQaTVIa_-yTrPzw",
+        databaseURL: "https://public-service-11054-default-rtdb.firebaseio.com",
+        projectId: "public-service-11054",
+        appId: "1:639313474404:web:9ac4645e521021c044c071"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let currentDr = null;
+    let selectedCat = 'Bike';
+
+    // --- ROLE & CAT SELECTION ---
+    function switchRole(role) {
+        document.getElementById('section-cust').classList.add('hidden');
+        document.getElementById('section-drive').classList.add('hidden');
+        document.getElementById('section-admin').classList.add('hidden');
+        document.getElementById('section-' + role).classList.remove('hidden');
+        
+        document.getElementById('btn-cust').className = (role === 'cust') ? "px-4 py-1.5 bg-amber-500 text-black rounded-full font-bold text-[10px]" : "px-4 py-1.5 bg-white/5 rounded-full font-bold text-[10px]";
+        document.getElementById('btn-drive').className = (role === 'drive') ? "px-4 py-1.5 bg-amber-500 text-black rounded-full font-bold text-[10px]" : "px-4 py-1.5 bg-white/5 rounded-full font-bold text-[10px]";
+    }
+
+    function setCat(cat) {
+        selectedCat = cat;
+        document.querySelectorAll('[id^="cat-"]').forEach(el => el.style.borderColor = 'transparent');
+        document.getElementById('cat-' + cat).style.borderColor = '#FFC107';
+    }
+
+    // --- ADMIN LOGIC ---
+    function toggleAdminBox() { document.getElementById('admin-login-box').classList.toggle('hidden'); }
+    function checkAdmin() {
+        if(document.getElementById('admin-pass').value === "787648255") {
+            toggleAdminBox();
+            switchRole('admin');
+            loadAdminData();
+        } else { alert("Access Denied!"); }
+    }
+    function loadAdminData() {
+        db.ref('drivers').on('value', snap => {
+            const list = document.getElementById('admin-dr-list');
+            list.innerHTML = "";
+            snap.forEach(child => {
+                const d = child.val();
+                const div = document.createElement('div');
+                div.className = "glass p-4 rounded-2xl flex justify-between items-center border-l-4 border-amber-500";
+                div.innerHTML = `<div><p class="font-bold text-sm">${d.phone}</p><p class="text-[10px] opacity-50">${d.vnum}</p></div>
+                <div class="text-right"><p class="text-xs font-bold text-green-500">৳${d.balance}</p>
+                <button onclick="addBal('${child.key}', ${d.balance})" class="bg-amber-500 text-black px-2 py-1 rounded text-[10px] font-bold mt-1">+ Add ৳50</button></div>`;
+                list.appendChild(div);
+            });
+        });
+    }
+    function addBal(id, old) { db.ref('drivers/'+id).update({balance: old+50}); }
+
+    // --- DRIVER LOGIC ---
+    function drLogin() {
+        const phone = document.getElementById('dr-phone').value;
+        const email = document.getElementById('dr-email').value;
+        const vnum = document.getElementById('dr-vnum').value;
+        const vcat = document.getElementById('dr-cat').value;
+
+        if(!phone || !email || !vnum) return alert("সব তথ্য সঠিকভাবে দিন!");
+
+        db.ref('drivers/' + phone).once('value', snap => {
+            if(snap.exists()) { currentDr = snap.val(); } 
+            else {
+                currentDr = { phone, email, vnum, vcat, balance: 0, status: 'active' };
+                db.ref('drivers/' + phone).set(currentDr);
+            }
+            showDrDash();
+        });
+    }
+
+    function showDrDash() {
+        document.getElementById('dr-login-form').classList.add('hidden');
+        document.getElementById('dr-dash').classList.remove('hidden');
+        document.getElementById('dr-v-tag').innerText = currentDr.vcat + " | " + currentDr.vnum;
+        
+        db.ref('drivers/' + currentDr.phone + '/balance').on('value', s => {
+            document.getElementById('dr-bal').innerText = s.val() || 0;
+            currentDr.balance = s.val() || 0;
+        });
+        listenRides();
+    }
+
+    function listenRides() {
+        db.ref('rides').on('value', snap => {
+            const container = document.getElementById('ride-requests');
+            container.innerHTML = "";
+            let count = 0;
+            snap.forEach(child => {
+                const r = child.val();
+                if(r.status === 'pending' && r.cat === currentDr.vcat) {
+                    count++;
+                    const div = document.createElement('div');
+                    div.className = "glass p-5 rounded-[25px] border-l-4 border-amber-500 animate__animated animate__fadeInUp";
+                    div.innerHTML = `<div class="flex justify-between"><p class="text-xs font-bold text-amber-500">নতুন ${r.cat} রাইড</p><p class="text-[10px] opacity-40">Just Now</p></div>
+                    <div class="my-3 text-sm"><p class="opacity-60">📍 From: ${r.pu}</p><p class="font-bold">🏁 To: ${r.doff}</p></div>
+                    <button onclick="acceptRide('${child.key}')" class="btn-prime py-2 text-xs">রাইড ধরুন (চার্জ ৫৳)</button>`;
+                    container.appendChild(div);
+                }
+            });
+            if(count === 0) container.innerHTML = "<p class='text-center py-20 opacity-20 italic font-light'>আপনার ক্যাটাগরির কোনো রাইড নেই...</p>";
+        });
+    }
+
+    function acceptRide(id) {
+        if(currentDr.balance < 5) return alert("ব্যালেন্স নেই! দয়া করে অ্যাডমিনের সাথে যোগাযোগ করুন।");
+        db.ref('drivers/' + currentDr.phone).update({ balance: currentDr.balance - 5 });
+        db.ref('rides/' + id).update({ status: 'accepted', drPhone: currentDr.phone, drVnum: currentDr.vnum });
+        alert("রাইড সফলভাবে গ্রহণ করা হয়েছে!");
+    }
+
+    // --- CUSTOMER LOGIC ---
+    function requestRide() {
+        const name = document.getElementById('c-name').value;
+        const phone = document.getElementById('c-phone').value;
+        const pu = document.getElementById('p-up').value;
+        const doff = document.getElementById('d-off').value;
+
+        if(!name || !phone || !pu || !doff) return alert("অনুগ্রহ করে সব তথ্য দিন!");
+
+        db.ref('rides').push({ name, phone, pu, doff, cat: selectedCat, status: 'pending', time: Date.now() });
+        alert("আপনার রাইড রিকোয়েস্ট পাঠানো হয়েছে! ড্রাইভার এক্সেপ্ট করলে আপনাকে কল দেবে।");
+    }
+
+    // --- PWA INSTALL LOGIC ---
+    let defPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        defPrompt = e;
+        document.getElementById('pwa-popup').classList.remove('hidden');
+    });
+    document.getElementById('pwa-install-btn').addEventListener('click', () => {
+        if(defPrompt) {
+            defPrompt.prompt();
+            document.getElementById('pwa-popup').classList.add('hidden');
+        }
+    });
+</script>
+
+</body>
+</html>
